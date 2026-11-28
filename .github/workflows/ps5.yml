@@ -1,0 +1,38 @@
+name: Surveillance PS5
+
+on:
+  # Toutes les 15 min une exécution se met en file d'attente.
+  # Grâce au groupe "concurrency", une seule tourne à la fois et la suivante
+  # démarre dès que la précédente s'arrête (~5 h 40) : surveillance continue.
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Envoyer un message de test sur Telegram au démarrage"
+        type: boolean
+        default: true
+
+concurrency:
+  group: ps5-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Surveiller les stocks
+        run: python watcher.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEST_ALERT: ${{ inputs.test }}
+          CHECK_INTERVAL_SEC: "30"
+          MAX_RUNTIME_MIN: "340"
