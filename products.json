@@ -4,12 +4,20 @@
     {
       "name": "PS5 Digital – Sony PlayStation Direct",
       "url": "https://direct.playstation.com/fr-fr/buy-consoles/playstation5-digital-edition-console-825-gb",
-      "max_price": 599.99
+      "max_price": 599.99,
+      "browser": true
     },
     {
       "name": "PS5 Standard 1 To – Sony PlayStation Direct",
       "url": "https://direct.playstation.com/fr-fr/buy-consoles/playstation5-console-1-tb",
-      "max_price": 649.99
+      "max_price": 649.99,
+      "browser": true
+    },
+    {
+      "name": "PS5 Pro – Sony PlayStation Direct",
+      "url": "https://direct.playstation.com/fr-fr/buy-consoles/playstation5-pro-console",
+      "max_price": 899.99,
+      "browser": true
     },
     {
       "name": "PS5 Standard – Boulanger",
@@ -46,11 +54,6 @@
       "url": "",
       "max_price": 649.99,
       "seller": "leclerc"
-    },
-    {
-      "name": "PS5 Pro – Sony PlayStation Direct (à compléter)",
-      "url": "",
-      "max_price": 899.99
     },
     {
       "name": "PS5 Pro – Boulanger (à compléter)",
@@ -159,6 +162,11 @@
         "reconditionn",
         "occasion"
       ]
+    }
+  ],
+  "nowinstock": [
+    {
+      "url": "https://www.nowinstock.net/fr/videogaming/consoles/sonyps5"
     }
   ]
 }

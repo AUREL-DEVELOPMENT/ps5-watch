@@ -53,6 +53,12 @@ va sur le site, ouvre la **fiche de la PS5 vendue par l'enseigne**, copie l'adre
 `seller` = nom du vendeur officiel en minuscules (`fnac`, `amazon`, `boulanger`…). Il sert à écarter les vendeurs tiers.
 Enregistre : le changement est pris en compte à la prochaine relance.
 
+## Sony (PlayStation Direct)
+
+Les pages Sony sont lues avec un **vrai navigateur Chrome** : le robot attend que la page s'affiche,
+puis ne lit que ce qu'un humain voit à l'écran. S'il tombe sur la **file d'attente Sony**
+(qui s'active au moment des remises en stock), il t'alerte immédiatement.
+
 ## Bon à savoir
 
 - **Certains sites bloquent les robots** (souvent Amazon, Fnac, Cdiscount). Le message de 9 h te dit quels sites sont lisibles (✅) ou bloqués (⚠️).

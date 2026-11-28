@@ -73,7 +73,8 @@ OUT_MARKERS = [
     "rupture de stock", "actuellement indisponible", "stock en ligne épuisé",
     "produit indisponible", "article indisponible", "temporairement indisponible",
     "n'est plus disponible", "plus disponible", "currently unavailable",
-    "non disponible à l'achat", "épuisé",
+    "non disponible à l'achat", "épuisé", "vous ne pouvez pas acheter ces articles",
+    "connectez-vous pour acheter", "prochaine sortie",
 ]
 IN_MARKERS = [
     "ajouter au panier", "add to cart", "acheter maintenant", "en stock en ligne",
@@ -183,7 +184,7 @@ def parse_jsonld(page):
 def page_text(page):
     page = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", page, flags=re.S | re.I)
     page = re.sub(r"<[^>]+>", " ", page)
-    page = htmlmod.unescape(page)
+    page = htmlmod.unescape(page).replace("’", "'").replace("\u00a0", " ")
     return re.sub(r"\s+", " ", page).lower()
 
 
@@ -282,8 +283,10 @@ def analyze(product, page):
                or "discontinued" in o["availability"] for o in offers):
             return "out", None, "rupture (données produit)"
 
-    # Repli : lecture du texte de la page
-    if any(m in text for m in OUT_MARKERS):
+    # Repli : lecture du texte de la page. Prudence maximale : si une mention de
+    # rupture existe quelque part dans la page (même cachée), on considère "rupture".
+    raw = htmlmod.unescape(page).replace("’", "'").lower()
+    if any(m in text or m in raw for m in OUT_MARKERS):
         return "out", None, "rupture (texte)"
     if any(m in text for m in IN_MARKERS):
         if not seller_ok(product, text, ""):
@@ -291,7 +294,7 @@ def analyze(product, page):
         ok, info = delivery_check(text)
         if not ok:
             return "out", None, info
-        return "in", None, "bouton d'achat détecté, prix à vérifier – " + info
+        return "weak", None, "bouton d'achat détecté, prix à vérifier – " + info
     return "unknown", None, "page illisible"
 
 
@@ -367,6 +370,106 @@ def check_listing(src, seen):
 
 
 # --------------------------------------------------------------------------
+# Navigateur réel (pour Sony : le stock n'apparaît qu'après exécution de la page)
+# --------------------------------------------------------------------------
+QUEUE_MARKERS = ["file d'attente", "vous êtes dans la file", "salle d'attente",
+                 "you are now in line", "queue-it", "votre place dans la file"]
+BUY_WORDS = ["ajouter au panier", "acheter maintenant", "connectez-vous pour acheter"]
+VISIBLE_OUT = ["non disponible à l'achat", "actuellement en rupture", "actuellement indisponible",
+               "rupture de stock", "vous ne pouvez pas acheter", "prochaine sortie", "épuisé"]
+
+
+class Browser:
+    def __init__(self):
+        from playwright.sync_api import sync_playwright
+        self.pw = sync_playwright().start()
+        try:
+            self.browser = self.pw.chromium.launch(channel="chrome", headless=True,
+                                                   args=["--disable-blink-features=AutomationControlled"])
+        except Exception:  # noqa: BLE001 – Chrome absent : Chromium intégré
+            self.browser = self.pw.chromium.launch(headless=True,
+                                                   args=["--disable-blink-features=AutomationControlled"])
+        self.ctx = self.browser.new_context(locale="fr-FR", timezone_id="Europe/Paris",
+                                            viewport={"width": 1366, "height": 900})
+        self.ctx.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>undefined})")
+        self.page = self.ctx.new_page()
+
+    def check(self, product):
+        page = self.page
+        try:
+            page.goto(product["url"], wait_until="domcontentloaded", timeout=45000)
+            # laisse le temps au site d'afficher l'état réel du stock
+            for _ in range(12):
+                page.wait_for_timeout(1000)
+                vis = page.evaluate("document.body ? document.body.innerText : ''")
+                low = vis.replace("’", "'").lower()
+                if any(m in low for m in VISIBLE_OUT + QUEUE_MARKERS + BUY_WORDS):
+                    break
+            url_now = page.url.lower()
+            vis = page.evaluate("document.body ? document.body.innerText : ''")
+        except Exception as e:  # noqa: BLE001
+            return product, "error", None, f"navigateur: {type(e).__name__}"
+        low = vis.replace("’", "'").lower()
+        if "queue-it" in url_now or any(m in low for m in QUEUE_MARKERS):
+            return product, "in", None, "🚦 FILE D'ATTENTE SONY ACTIVE = remise en stock en cours, fonce !"
+        if len(low) < 300 or any(m in low for m in BLOCK_MARKERS):
+            return product, "blocked", None, "page anti-robot"
+        if any(m in low for m in VISIBLE_OUT):
+            return product, "out", None, "rupture (page affichée)"
+        try:
+            pattern = re.compile("ajouter au panier|acheter maintenant|connectez-vous pour acheter", re.I)
+            btn = page.get_by_role("button", name=pattern).first
+            if not btn.is_visible(timeout=2000):
+                btn = page.get_by_role("link", name=pattern).first
+            if btn.is_visible(timeout=2000) and btn.is_enabled():
+                label = btn.inner_text(timeout=2000).strip()
+                prices = [p for p in (_to_float(x) for x in re.findall(r"(\d{3}[,.]\d{2})", vis)) if p]
+                main = prices[0] if prices else None
+                if main is not None and main > float(product["max_price"]):
+                    return product, "out", main, "prix au-dessus du maximum"
+                return product, "weak", main, f"bouton « {label} » actif sur la page"
+        except Exception:  # noqa: BLE001
+            pass
+        return product, "unknown", None, "état non reconnu"
+
+    def close(self):
+        try:
+            self.browser.close()
+            self.pw.stop()
+        except Exception:  # noqa: BLE001
+            pass
+
+
+# --------------------------------------------------------------------------
+# Source annexe : tracker NowInStock (historique Amazon FR)
+# --------------------------------------------------------------------------
+def check_nowinstock(src, seen):
+    r = http.get(src["url"], headers=HEADERS, timeout=25, **IMPERSONATE)
+    if r.status_code != 200:
+        return []
+    txt = page_text(r.text)
+    key = "nis:" + src["url"]
+    first_run = key not in seen
+    known = seen.setdefault(key, set())
+    new = []
+    for m in re.finditer(r"([a-z]{3} \d{1,2} - \d{1,2}:\d{2} [ap]m) ?est ?amazon fr : console: ([a-z ]+?) "
+                         r"in stock(?: for €([\d.,]+))?", txt):
+        sig = m.group(0)
+        if sig in known:
+            continue
+        known.add(sig)
+        if first_run:
+            continue
+        model = m.group(2).strip()
+        cap = 599.99 if "digital" in model else 899.99 if "pro" in model else 649.99
+        price = _to_float(m.group(3)) if m.group(3) else None
+        if price is not None and price > cap:
+            continue
+        new.append(f"Amazon FR – PS5 {model} en stock" + (f" à {fmt_price(price)}" if price else ""))
+    return new
+
+
+# --------------------------------------------------------------------------
 # Boucle principale
 # --------------------------------------------------------------------------
 def fetch(product):
@@ -392,6 +495,16 @@ def main():
     products = [p for p in cfg["products"] if p.get("url") and p.get("enabled", True)]
     channels = cfg.get("telegram_channels", [])
     listings = cfg.get("listing_pages", [])
+    trackers = cfg.get("nowinstock", [])
+    browser_products = [p for p in products if p.get("browser")]
+    browser = None
+    if browser_products:
+        try:
+            browser = Browser()
+            log(f"Navigateur prêt pour {len(browser_products)} page(s) Sony")
+        except Exception as e:  # noqa: BLE001
+            log(f"Navigateur indisponible : {e}")
+            telegram(f"⚠️ Le navigateur pour Sony n'a pas pu démarrer : {htmlmod.escape(str(e))[:200]}", silent=True)
     if not products:
         sys.exit("Aucun produit actif dans products.json")
 
@@ -418,12 +531,18 @@ def main():
                     and t0 - last_check.get(p["url"], 0) >= p.get("every_sec", 0) - 2]
             for p in todo:
                 last_check[p["url"]] = t0
+            http_todo = [p for p in todo if not p.get("browser")]
+            results = list(pool.map(fetch, http_todo))
+            if browser:
+                for p in todo:
+                    if p.get("browser"):
+                        results.append(browser.check(p))
 
-            for product, status, price, detail in pool.map(fetch, todo):
+            for product, status, price, detail in results:
                 url = product["url"]
                 st = stats[url]
                 st["last"] = f"{status} – {detail}"
-                if status in ("in", "out"):
+                if status in ("in", "out", "weak"):
                     st["ok"] += 1
                 else:
                     st[status if status in st else "error"] += 1
@@ -431,6 +550,13 @@ def main():
                     blocked_until[url] = time.time() + BLOCK_BACKOFF
 
                 prev = state.get(url, {"status": "out", "reminders": 0, "last_alert": 0})
+                if status == "weak":
+                    # Lecture moins sûre : il faut la voir 2 tours de suite avant d'alerter
+                    if prev.get("weak_seen") or prev["status"] == "in":
+                        status = "in"
+                    else:
+                        state[url] = dict(prev, weak_seen=True)
+                        continue
                 if status == "in":
                     first = prev["status"] != "in"
                     due = (not first and prev["reminders"] < MAX_REMINDERS
@@ -453,6 +579,8 @@ def main():
                     if prev["status"] == "in":
                         telegram(f"❌ Plus en stock : {htmlmod.escape(product['name'])}", silent=True)
                     state[url] = {"status": "out", "reminders": 0, "last_alert": 0}
+                else:
+                    state[url] = dict(prev, weak_seen=False)
 
             if rounds % SOURCES_EVERY == 1 or SOURCES_EVERY == 1:
                 for ch in channels:
@@ -462,6 +590,13 @@ def main():
                                   f"{htmlmod.escape(txt[:600])}\n\n👉 {link}")
                     except Exception as e:  # noqa: BLE001
                         log(f"Canal {ch['name']}: {e}")
+                for src in trackers:
+                    try:
+                        for line in check_nowinstock(src, channel_seen):
+                            alert(f"📡 <b>Tracker NowInStock</b> (à vérifier vite)\n\n{htmlmod.escape(line)}\n\n"
+                                  f"👉 {src['url']}")
+                    except Exception as e:  # noqa: BLE001
+                        log(f"NowInStock: {e}")
                 for src in listings:
                     try:
                         for link, title in check_listing(src, channel_seen):
@@ -490,6 +625,8 @@ def main():
 
             time.sleep(max(5, INTERVAL - (time.time() - t0)))
 
+    if browser:
+        browser.close()
     log("Durée max atteinte, arrêt propre (la prochaine exécution prend le relais).")
 
 
