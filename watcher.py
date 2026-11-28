@@ -258,6 +258,11 @@ def analyze(product, page):
     max_price = float(product["max_price"])
     product = dict(product, seller=expected_seller(product))
 
+    # Retrait magasin seulement (ex. Carrefour) : le site l'affiche même quand
+    # aucun magasin n'a de stock -> on n'alerte pas.
+    if "indisponible en livraison" in text or ("livraison plus de stock" in text):
+        return "out", None, "retrait magasin seulement (stock magasin non confirmé)"
+
     brands = " ".join(re.findall(r'"brand"\s*:\s*(?:\{[^}]*"name"\s*:\s*)?"([^"]+)"', page)).lower()
     genuine, why = looks_genuine(page, text, brands)
     if not genuine:
@@ -265,8 +270,7 @@ def analyze(product, page):
 
     if offers:
         in_stock = [o for o in offers if "instock" in o["availability"]
-                    or "limitedavailability" in o["availability"]
-                    or "instoreonly" in o["availability"]]
+                    or "limitedavailability" in o["availability"]]
         good = [o for o in in_stock
                 if (o["price"] is None or o["price"] <= max_price)
                 and seller_ok(product, text, o["seller"])]
@@ -586,6 +590,11 @@ def main():
                 for ch in channels:
                     try:
                         for link, txt in check_channel(ch, channel_seen):
+                            if "retrait" in txt and "livraison" not in txt:
+                                telegram(f"📍 <i>Retrait magasin seulement chez une enseigne (souvent sans stock réel, "
+                                         f"magasin non précisé)</i>\n\n{htmlmod.escape(txt[:400])}\n\n👉 {link}",
+                                         silent=True)
+                                continue
                             alert(f"📡 <b>Alerte relayée de @{ch['name']}</b> (à vérifier vite)\n\n"
                                   f"{htmlmod.escape(txt[:600])}\n\n👉 {link}")
                     except Exception as e:  # noqa: BLE001
