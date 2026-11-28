@@ -1,0 +1,164 @@
+{
+  "_aide": "Ajoute une page : copie un bloc, colle l'adresse de la fiche produit, mets le prix max (prix officiel pour une console seule, prix du pack pour un pack) et le vendeur officiel en minuscules. every_sec = vérifier moins souvent les sites sensibles aux robots. enabled=false pour couper une ligne.",
+  "products": [
+    {
+      "name": "PS5 Digital – Sony PlayStation Direct",
+      "url": "https://direct.playstation.com/fr-fr/buy-consoles/playstation5-digital-edition-console-825-gb",
+      "max_price": 599.99
+    },
+    {
+      "name": "PS5 Standard 1 To – Sony PlayStation Direct",
+      "url": "https://direct.playstation.com/fr-fr/buy-consoles/playstation5-console-1-tb",
+      "max_price": 649.99
+    },
+    {
+      "name": "PS5 Standard – Boulanger",
+      "url": "https://www.boulanger.com/ref/1231149",
+      "max_price": 649.99,
+      "seller": "boulanger"
+    },
+    {
+      "name": "PS5 Digital – Boulanger",
+      "url": "https://www.boulanger.com/ref/1228868",
+      "max_price": 599.99,
+      "seller": "boulanger"
+    },
+    {
+      "name": "PS5 Digital – Fnac",
+      "url": "https://www.fnac.com/Console-Sony-PS5-Edition-Digital/a14840008/w-4",
+      "max_price": 599.99,
+      "seller": "fnac",
+      "every_sec": 90
+    },
+    {
+      "name": "PS5 Digital – Auchan",
+      "url": "https://www.auchan.fr/sony-console-playstation-5-digitale-modele-slim/pr-C1778923",
+      "max_price": 599.99
+    },
+    {
+      "name": "PS5 Digital + 2e manette – Leclerc",
+      "url": "https://www.e.leclerc/fp/playstation-5-digital-c-chassis-cen-2eme-manette-sans-fil-dualsense-blanche-ps5-0711719563914",
+      "max_price": 599.99,
+      "seller": "leclerc"
+    },
+    {
+      "name": "PS5 Standard – Leclerc (à compléter)",
+      "url": "",
+      "max_price": 649.99,
+      "seller": "leclerc"
+    },
+    {
+      "name": "PS5 Pro – Sony PlayStation Direct (à compléter)",
+      "url": "",
+      "max_price": 899.99
+    },
+    {
+      "name": "PS5 Pro – Boulanger (à compléter)",
+      "url": "",
+      "max_price": 899.99,
+      "seller": "boulanger"
+    },
+    {
+      "name": "PS5 Standard – Amazon (à compléter)",
+      "url": "",
+      "max_price": 649.99,
+      "seller": "amazon",
+      "every_sec": 90
+    },
+    {
+      "name": "PS5 Digital – Amazon (à compléter)",
+      "url": "",
+      "max_price": 599.99,
+      "seller": "amazon",
+      "every_sec": 90
+    },
+    {
+      "name": "PS5 Pro – Fnac",
+      "url": "https://www.fnac.com/Console-Sony-PS5-Pro-Blanc-et-Noir/a20901133/w-4",
+      "max_price": 899.99,
+      "seller": "fnac",
+      "every_sec": 90
+    },
+    {
+      "name": "PS5 Standard – Fnac (à compléter)",
+      "url": "",
+      "max_price": 649.99,
+      "seller": "fnac",
+      "every_sec": 90
+    },
+    {
+      "name": "PS5 Standard – Darty (à compléter)",
+      "url": "",
+      "max_price": 649.99,
+      "seller": "darty",
+      "every_sec": 90
+    },
+    {
+      "name": "PS5 Standard – Cdiscount (à compléter)",
+      "url": "",
+      "max_price": 649.99,
+      "seller": "cdiscount",
+      "every_sec": 90
+    },
+    {
+      "name": "PS5 Standard – Carrefour (à compléter)",
+      "url": "",
+      "max_price": 649.99,
+      "seller": "carrefour"
+    },
+    {
+      "name": "PS5 Standard – Micromania (à compléter)",
+      "url": "",
+      "max_price": 649.99
+    }
+  ],
+  "telegram_channels": [
+    {
+      "name": "radarps5",
+      "max_price": 899.99,
+      "exclude": [
+        "rupture"
+      ]
+    },
+    {
+      "name": "ps5voorraad",
+      "max_price": 899.99,
+      "require_any": [
+        "fnac.com",
+        "amazon.fr",
+        "cdiscount",
+        "leclerc",
+        "boulanger",
+        "darty",
+        "carrefour",
+        "auchan",
+        "micromania",
+        "playstation.com/fr-fr"
+      ],
+      "exclude": [
+        "uitverkocht",
+        "rupture",
+        "sold out"
+      ]
+    }
+  ],
+  "listing_pages": [
+    {
+      "name": "Dealabs (recherche « console ps5 »)",
+      "url": "https://www.dealabs.com/search?q=console%20ps5",
+      "base": "https://www.dealabs.com",
+      "link_regex": "(?:https://www\\.dealabs\\.com)?/bons-plans/[a-z0-9-]*ps5[a-z0-9-]*-\\d+",
+      "max_price": 899.99,
+      "require_any": [
+        "console"
+      ],
+      "exclude": [
+        "manette",
+        "jeu ps5",
+        "casque",
+        "reconditionn",
+        "occasion"
+      ]
+    }
+  ]
+}
