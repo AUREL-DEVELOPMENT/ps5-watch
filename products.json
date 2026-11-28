@@ -2,22 +2,71 @@
   "_aide": "Ajoute une page : copie un bloc, colle l'adresse de la fiche produit, mets le prix max (prix officiel pour une console seule, prix du pack pour un pack) et le vendeur officiel en minuscules. every_sec = vérifier moins souvent les sites sensibles aux robots. enabled=false pour couper une ligne.",
   "products": [
     {
-      "name": "PS5 Digital – Sony PlayStation Direct",
+      "name": "PS5 Digital – Sony",
       "url": "https://direct.playstation.com/fr-fr/buy-consoles/playstation5-digital-edition-console-825-gb",
       "max_price": 599.99,
       "browser": true
     },
     {
-      "name": "PS5 Standard 1 To – Sony PlayStation Direct",
+      "name": "PS5 Standard – Sony",
       "url": "https://direct.playstation.com/fr-fr/buy-consoles/playstation5-console-1-tb",
       "max_price": 649.99,
       "browser": true
     },
     {
-      "name": "PS5 Pro – Sony PlayStation Direct",
+      "name": "PS5 Pro – Sony",
       "url": "https://direct.playstation.com/fr-fr/buy-consoles/playstation5-pro-console",
       "max_price": 899.99,
       "browser": true
+    },
+    {
+      "name": "PS5 Standard – Amazon",
+      "url": "https://www.amazon.fr/dp/B0CLT54ZNZ",
+      "max_price": 649.99,
+      "seller": "amazon",
+      "every_sec": 90
+    },
+    {
+      "name": "PS5 Digital – Amazon",
+      "url": "https://www.amazon.fr/dp/B0CLTBHXWQ",
+      "max_price": 599.99,
+      "seller": "amazon",
+      "every_sec": 90
+    },
+    {
+      "name": "PS5 Standard – Fnac",
+      "url": "https://www.fnac.com/Console-Sony-PS5-Slim-Edition-Standard-Blanc-et-Noir/a18919798/w-4",
+      "max_price": 649.99,
+      "seller": "fnac",
+      "every_sec": 90
+    },
+    {
+      "name": "PS5 Standard (2025) – Fnac",
+      "url": "https://www.fnac.com/Console-Sony-PS5-Slim-Edition-Standard-Blanc-et-Noir/a22038413/w-4",
+      "max_price": 649.99,
+      "seller": "fnac",
+      "every_sec": 90
+    },
+    {
+      "name": "PS5 Digital – Fnac",
+      "url": "https://www.fnac.com/Console-Sony-PS5-Edition-Digital/a14840008/w-4",
+      "max_price": 599.99,
+      "seller": "fnac",
+      "every_sec": 90
+    },
+    {
+      "name": "PS5 Pro – Fnac",
+      "url": "https://www.fnac.com/Console-Sony-PS5-Pro-Blanc-et-Noir/a20901133/w-4",
+      "max_price": 899.99,
+      "seller": "fnac",
+      "every_sec": 90
+    },
+    {
+      "name": "PS5 Standard – Darty",
+      "url": "https://www.darty.com/nav/achat/console_jeux/univers_ps5/console_ps5/sony_ps5_standard_e.html",
+      "max_price": 649.99,
+      "seller": "darty",
+      "every_sec": 90
     },
     {
       "name": "PS5 Standard – Boulanger",
@@ -32,16 +81,53 @@
       "seller": "boulanger"
     },
     {
-      "name": "PS5 Digital – Fnac",
-      "url": "https://www.fnac.com/Console-Sony-PS5-Edition-Digital/a14840008/w-4",
+      "name": "PS5 Digital – Cdiscount",
+      "url": "https://www.cdiscount.com/jeux-pc-video-console/ps5/console-playstation-5-edition-digitale-modele-s/f-1035001-ps5digchassisd.html",
       "max_price": 599.99,
-      "seller": "fnac",
+      "seller": "cdiscount",
       "every_sec": 90
     },
     {
-      "name": "PS5 Digital – Auchan",
-      "url": "https://www.auchan.fr/sony-console-playstation-5-digitale-modele-slim/pr-C1778923",
-      "max_price": 599.99
+      "name": "PS5 Standard – Carrefour",
+      "url": "https://www.carrefour.fr/p/console-ps5-slim-edition-standard-sony-0711719577171",
+      "max_price": 649.99,
+      "seller": "carrefour"
+    },
+    {
+      "name": "PS5 Pro – Carrefour",
+      "url": "https://www.carrefour.fr/p/console-ps5-pro-2-to-sony-0711719595472",
+      "max_price": 899.99,
+      "seller": "carrefour"
+    },
+    {
+      "name": "PS5 Standard – Micromania",
+      "url": "https://www.micromania.fr/p/playstation-5-modele-slim-135952.html",
+      "max_price": 649.99,
+      "seller": "micromania"
+    },
+    {
+      "name": "PS5 Standard (châssis E) – Micromania",
+      "url": "https://www.micromania.fr/p/playstation-5-modele-slim--chassis-e-153688.html",
+      "max_price": 649.99,
+      "seller": "micromania"
+    },
+    {
+      "name": "PS5 Digital – Micromania",
+      "url": "https://www.micromania.fr/p/playstation-5-modele-slim-edition-numerique-135953.html",
+      "max_price": 599.99,
+      "seller": "micromania"
+    },
+    {
+      "name": "PS5 Digital (châssis E) – Micromania",
+      "url": "https://www.micromania.fr/p/playstation-5-modele-slim-edition-numerique-chassis-e-153689.html",
+      "max_price": 599.99,
+      "seller": "micromania"
+    },
+    {
+      "name": "PS5 Pro – Leclerc",
+      "url": "https://www.e.leclerc/fp/console-playstation-5-pro-ps5-0711719595472",
+      "max_price": 899.99,
+      "seller": "leclerc"
     },
     {
       "name": "PS5 Digital + 2e manette – Leclerc",
@@ -50,69 +136,16 @@
       "seller": "leclerc"
     },
     {
-      "name": "PS5 Standard – Leclerc (à compléter)",
-      "url": "",
+      "name": "PS5 Standard – Auchan",
+      "url": "https://www.auchan.fr/sony-console-playstation-5-standard-modele-slim/pr-C1778922",
       "max_price": 649.99,
-      "seller": "leclerc"
+      "seller": "auchan"
     },
     {
-      "name": "PS5 Pro – Boulanger (à compléter)",
-      "url": "",
-      "max_price": 899.99,
-      "seller": "boulanger"
-    },
-    {
-      "name": "PS5 Standard – Amazon (à compléter)",
-      "url": "",
-      "max_price": 649.99,
-      "seller": "amazon",
-      "every_sec": 90
-    },
-    {
-      "name": "PS5 Digital – Amazon (à compléter)",
-      "url": "",
+      "name": "PS5 Digital – Auchan",
+      "url": "https://www.auchan.fr/sony-console-playstation-5-digitale-modele-slim/pr-C1778923",
       "max_price": 599.99,
-      "seller": "amazon",
-      "every_sec": 90
-    },
-    {
-      "name": "PS5 Pro – Fnac",
-      "url": "https://www.fnac.com/Console-Sony-PS5-Pro-Blanc-et-Noir/a20901133/w-4",
-      "max_price": 899.99,
-      "seller": "fnac",
-      "every_sec": 90
-    },
-    {
-      "name": "PS5 Standard – Fnac (à compléter)",
-      "url": "",
-      "max_price": 649.99,
-      "seller": "fnac",
-      "every_sec": 90
-    },
-    {
-      "name": "PS5 Standard – Darty (à compléter)",
-      "url": "",
-      "max_price": 649.99,
-      "seller": "darty",
-      "every_sec": 90
-    },
-    {
-      "name": "PS5 Standard – Cdiscount (à compléter)",
-      "url": "",
-      "max_price": 649.99,
-      "seller": "cdiscount",
-      "every_sec": 90
-    },
-    {
-      "name": "PS5 Standard – Carrefour (à compléter)",
-      "url": "",
-      "max_price": 649.99,
-      "seller": "carrefour"
-    },
-    {
-      "name": "PS5 Standard – Micromania (à compléter)",
-      "url": "",
-      "max_price": 649.99
+      "seller": "auchan"
     }
   ],
   "telegram_channels": [
